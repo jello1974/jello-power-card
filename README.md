@@ -1,4 +1,12 @@
-# Jello Power Card
+<p align="center">
+  <img src="images/icon-256.png" width="96" alt="Jello Power Card logo">
+</p>
+
+<h1 align="center">Jello Power Card</h1>
+
+<p align="center">
+  <img src="images/demo.gif" alt="Jello Power Card animated demo" width="640">
+</p>
 
 A dependency-free Lovelace card for Home Assistant that shows the power draw of
 your breakers / circuits (or any `W` sensors) as animated, color-coded tiles.
@@ -11,6 +19,16 @@ your breakers / circuits (or any `W` sensors) as animated, color-coded tiles.
 - Automatic names and icons (breaker / socket / light / AC / TV / UPS ...)
 - **Visual editor** – no YAML required
 - No dependencies (no Mushroom, auto-entities or card-mod needed)
+
+## Screenshots
+
+| Dark | Light |
+| --- | --- |
+| <img src="images/preview-dark.png" width="420"> | <img src="images/preview-light.png" width="420"> |
+
+| Mobile | Load colors |
+| --- | --- |
+| <img src="images/preview-mobile.png" width="260"> | <img src="images/colors.png" width="560"> |
 
 ## Installation
 
@@ -59,7 +77,7 @@ entities:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `title` | `Consum pe siguranțe` | Card title (`''` hides the header) |
+| `title` | `Power per breaker` | Card title (`''` hides the header). Texts are in English, or Romanian when HA's language is `ro` |
 | `entities` | – | List of entity ids or objects (see below) |
 | `main_entity` | – | Total power sensor shown as a large ring gauge |
 | `main_name` | friendly name | Label for the hero |

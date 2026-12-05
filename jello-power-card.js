@@ -49,8 +49,8 @@ const JPC_STYLE = `
     display: flex; align-items: center; gap: 18px;
     padding: 14px 18px; margin-bottom: 16px;
     border-radius: 22px;
-    background: linear-gradient(135deg, var(--c-soft, rgba(136,136,136,.12)), rgba(255,255,255,.02));
-    border: 1px solid rgba(255,255,255,.07);
+    background: linear-gradient(135deg, var(--c-soft, rgba(136,136,136,.12)), rgba(127,127,127,.04));
+    border: 1px solid var(--divider-color, rgba(127,127,127,.25));
     cursor: pointer; position: relative; overflow: hidden;
   }
   .hero::after {
@@ -61,7 +61,7 @@ const JPC_STYLE = `
   .hero.idle::after { animation: none; }
   .ring { position: relative; width: 112px; height: 112px; flex: none; }
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring .track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 9; }
+  .ring .track { fill: none; stroke: rgba(127,127,127,.22); stroke-width: 9; }
   .ring .arc {
     fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round;
     transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1), stroke .6s;
@@ -99,8 +99,8 @@ const JPC_STYLE = `
     column-gap: 10px; align-items: center;
     padding: 12px 12px 16px;
     border-radius: 18px;
-    background: linear-gradient(145deg, var(--c-soft), rgba(255,255,255,.025) 70%);
-    border: 1px solid rgba(255,255,255,.07);
+    background: linear-gradient(145deg, var(--c-soft), rgba(127,127,127,.05) 70%);
+    border: 1px solid var(--divider-color, rgba(127,127,127,.25));
     transition: background .6s, border-color .6s, transform .15s, opacity .4s;
   }
   .tile:hover { transform: translateY(-1px); border-color: var(--c); }
@@ -127,7 +127,7 @@ const JPC_STYLE = `
 
   .bar {
     position: absolute; left: 12px; right: 12px; bottom: 7px; height: 4px;
-    border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden;
+    border-radius: 4px; background: rgba(127,127,127,.2); overflow: hidden;
   }
   .bar i {
     display: block; height: 100%; width: var(--fill); border-radius: inherit;
@@ -163,7 +163,7 @@ const JPC_STYLE = `
     padding: 2px 9px 3px 6px; border-radius: 999px;
     font-size: .7rem; line-height: 1.4; font-variant-numeric: tabular-nums;
     color: var(--primary-text-color);
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.07);
+    background: rgba(127,127,127,.12); border: 1px solid var(--divider-color, rgba(127,127,127,.25));
     transition: opacity .4s, border-color .6s;
   }
   .chip ha-icon { --mdc-icon-size: 13px; color: var(--cc); transition: color .6s; }
@@ -187,6 +187,29 @@ const JPC_STYLE = `
   }
 `;
 
+const JPC_I18N = {
+  en: {
+    title: 'Power per breaker',
+    sum: 'sum of breakers',
+    active: (a, n) => `${a} of ${n} breakers active`,
+    unavailable: 'unavailable',
+    missing: 'missing',
+    empty: 'Add power sensors from the card editor.',
+    voltage: 'Voltage',
+    current: 'Current',
+  },
+  ro: {
+    title: 'Consum pe siguranțe',
+    sum: 'suma siguranțelor',
+    active: (a, n) => `${a} din ${n} siguranțe active`,
+    unavailable: 'indisponibil',
+    missing: 'lipsă',
+    empty: 'Adaugă entități (senzori de putere) din editorul cardului.',
+    voltage: 'Tensiune',
+    current: 'Curent',
+  },
+};
+
 class JelloPowerCard extends HTMLElement {
   constructor() {
     super();
@@ -204,7 +227,7 @@ class JelloPowerCard extends HTMLElement {
     const ids = Object.keys((hass && hass.states) || {})
       .filter((id) => id.startsWith('sensor.') && hass.states[id].attributes.device_class === 'power')
       .slice(0, 6);
-    return { title: 'Consum pe siguranțe', sort: true, entities: ids };
+    return { sort: true, entities: ids };
   }
 
   setConfig(config) {
@@ -212,7 +235,6 @@ class JelloPowerCard extends HTMLElement {
       throw new Error('"entities" trebuie să fie o listă.');
     }
     this._config = {
-      title: 'Consum pe siguranțe',
       columns: 3,
       max: 2000,          // W la care tile-ul e complet roșu
       min_active: 5,      // sub această valoare tile-ul e considerat inactiv
@@ -317,6 +339,13 @@ class JelloPowerCard extends HTMLElement {
     return f.n;
   }
 
+  _t(key, ...args) {
+    const lang = String((this._hass && (this._hass.language || (this._hass.locale && this._hass.locale.language))) || 'en').toLowerCase();
+    const table = JPC_I18N[lang.slice(0, 2)] || JPC_I18N.en;
+    const v = table[key] !== undefined ? table[key] : JPC_I18N.en[key];
+    return typeof v === 'function' ? v(...args) : v;
+  }
+
   _makeChips(voltageId, currentId) {
     const cfg = this._config;
     if (!cfg.show_extras || (!voltageId && !currentId)) return null;
@@ -333,8 +362,8 @@ class JelloPowerCard extends HTMLElement {
     };
     return {
       wrap,
-      v: voltageId ? mk('v', 'mdi:sine-wave', 'Tensiune', voltageId) : null,
-      a: currentId ? mk('a', 'mdi:current-ac', 'Curent', currentId) : null,
+      v: voltageId ? mk('v', 'mdi:sine-wave', this._t('voltage'), voltageId) : null,
+      a: currentId ? mk('a', 'mdi:current-ac', this._t('current'), currentId) : null,
     };
   }
 
@@ -397,9 +426,10 @@ class JelloPowerCard extends HTMLElement {
     const head = document.createElement('div');
     head.className = 'head';
     head.innerHTML = `<div class="title"></div><div class="sub"></div>`;
-    head.querySelector('.title').textContent = cfg.title;
+    const title = cfg.title !== undefined ? cfg.title : this._t('title');
+    head.querySelector('.title').textContent = title;
     this._subEl = head.querySelector('.sub');
-    if (cfg.title !== false && cfg.title !== '') card.appendChild(head);
+    if (title !== false && title !== '') card.appendChild(head);
 
     // hero
     this._hero = null;
@@ -487,7 +517,7 @@ class JelloPowerCard extends HTMLElement {
       const empty = document.createElement('div');
       empty.className = 'sub';
       empty.style.padding = '8px 4px';
-      empty.textContent = 'Adaugă entități (senzori de putere) din editorul cardului.';
+      empty.textContent = this._t('empty');
       card.appendChild(empty);
     }
 
@@ -513,7 +543,7 @@ class JelloPowerCard extends HTMLElement {
       if (w === null) {
         t.el.classList.remove('on', 'off', 'hot');
         t.el.classList.add('unavailable');
-        t.nEl.textContent = stateObj ? 'indisponibil' : 'lipsă';
+        t.nEl.textContent = stateObj ? this._t('unavailable') : this._t('missing');
         t.uEl.textContent = '';
         t.last = null;
         continue;
@@ -584,14 +614,14 @@ class JelloPowerCard extends HTMLElement {
         if (f.u === 'kW') h.n.textContent = f.n;
         h.pct.textContent = Math.round(ratio * 100);
         const act = live.filter((t) => t.w >= (t.cfg.min_active ?? cfg.min_active)).length;
-        h.meta.textContent = `${act} din ${this._tiles.size} siguranțe active`;
+        h.meta.textContent = this._t('active', act, this._tiles.size);
         h.last = w;
       }
     }
 
     if (this._subEl) {
       const f = this._fmt(sum);
-      this._subEl.textContent = `suma siguranțelor: ${f.n} ${f.u}`;
+      this._subEl.textContent = `${this._t('sum')}: ${f.n} ${f.u}`;
     }
   }
 }
@@ -602,7 +632,7 @@ class JelloPowerCard extends HTMLElement {
  * ===================================================================== */
 
 const JPC_DEFAULTS = {
-  title: 'Consum pe siguranțe',
+  title: '',
   columns: 3,
   max: 2000,
   min_active: 5,
@@ -975,7 +1005,7 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'jello-power-card',
   name: 'Jello Power Card',
-  description: 'Consum pe siguranțe cu culori și animații în funcție de încărcare',
+  description: 'Animated, color-coded power per breaker with optional voltage and current',
   preview: false,
 });
 
