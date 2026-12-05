@@ -119,11 +119,6 @@ faster and fills its line as the current approaches `current_max`.
 Sensors reporting `kW` or `MW` are converted automatically. Animations are
 disabled automatically when the device uses *reduce motion*.
 
-## Migrating from `breaker-power-card`
-
-The old type `custom:breaker-power-card` still works as an alias. Change it to
-`custom:jello-power-card` when convenient.
-
 ## License
 
 MIT
